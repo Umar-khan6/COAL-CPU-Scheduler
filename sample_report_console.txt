@@ -1,0 +1,9 @@
+CPU Scheduling Simulator report
+Algorithm: Round Robin
+PID Arrival Burst Priority Finish Wait Turnaround
+3 4 1 4 7 2 3
+2 2 4 1 9 3 7
+4 5 4 2 15 6 10
+1 0 7 3 16 9 16
+Average waiting time    : 5.00
+Average turnaround time : 9.00
