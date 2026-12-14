@@ -507,7 +507,8 @@ rl:
     INVOKE BufStr, ADDR nl
     pop  ecx
     add  esi, PROC_SIZE
-    loop rl
+    dec  ecx                            ; LOOP cannot reach this far back
+    jnz  rl
 
     INVOKE BufStr, ADDR rptAvgW
     mov  ebx, lastAlgo
