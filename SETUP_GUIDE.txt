@@ -10,8 +10,8 @@ STEP 1  Install Visual Studio (MASM comes inside it)
 
 STEP 2  Get the Irvine32 library
   Official site (may be down): http://www.asmirvine.com
-  Mirror used by many students:
-    https://github.com/meixinchoy/Irvine-library
+  The official site and older mirrors are dead. A working copy:
+    https://github.com/Phillweston/Irvine32_Library
   Download the ZIP and extract it so the files sit directly in  C:\Irvine
   (you must see C:\Irvine\Irvine32.inc and C:\Irvine\Irvine32.lib).
   If your lab already gave you an Irvine folder or project template, use that.
@@ -63,3 +63,9 @@ GITHUB (required by the brief)
   4. Commit regularly as you test and fix (one module per commit is fine) - bulk commits
      at the last minute count against you.
   5. Put the real repo URL in the top comment of main.asm and in the documentation.
+
+COMMAND-LINE BUILD (no Visual Studio project needed)
+  With Visual Studio 2022 (C++ workload) and Irvine32 in C:\Irvine, just double-click or run:
+      build.bat
+  It assembles the five .asm files, links sched.exe and prints "Build OK".
+  Then run sched.exe from a Command Prompt / PowerShell window (not redirected).
