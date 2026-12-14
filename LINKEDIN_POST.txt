@@ -1,0 +1,41 @@
+I built a CPU Scheduling Simulator entirely in x86 assembly language.
+
+This was my semester project for CEL324 - Computer Organization and Assembly Language Lab at Bahria University, Islamabad (Fall 2026).
+
+What it does
+- Simulates FCFS, SJF, Priority and Round Robin scheduling
+- Draws a coloured Gantt chart in the console
+- Calculates waiting time, turnaround time, averages and CPU utilisation
+- Compares all four algorithms and names the best one
+- Saves a report to a text file
+
+How it works (assembly concepts used)
+- STRUCT array of process control blocks, accessed with base + index and scaled-index addressing
+- One generic procedure handles FCFS/SJF/Priority: it takes the byte offset of the field to minimise
+- Round Robin uses a circular queue; BTS makes sure a process is queued only once
+- Averages are computed on the FPU (FILD, FIMUL, FDIVP, FISTP)
+- My own linear congruential random number generator creates test processes
+- Bubble sort swaps whole structures with XCHG
+- Report text is built with REP MOVSB / REPNE SCASB and saved through the Win32 CreateFile and WriteFile calls
+- Code is split into 5 modules with an include file, PROTO/INVOKE, stack frames, macros and conditional assembly
+
+A small piece of the core scheduler loop:
+
+    scan:
+        bt   doneMask, ecx        ; already finished?
+        jc   nextP
+        cmp  [esi].PCB.arrival, edi
+        ja   nextP                ; not arrived yet
+        mov  ebx, keyOff
+        mov  eax, [esi + ebx]     ; key = arrival / burst / priority
+        cmp  eax, bestKey
+        jae  nextP
+        mov  bestKey, eax
+        mov  best, ecx
+
+Source code and documentation: https://github.com/Umar-khan6/COAL-CPU-Scheduler
+[add 2-3 screenshots or a short screen recording of the Gantt chart]
+
+Writing this in assembly made it clear how much a high-level language hides: every loop, every comparison and every array access had to be spelled out.
+
+#Assembly #x86 #MASM #Irvine32 #ComputerOrganization #OperatingSystems #BahriaUniversity #COAL

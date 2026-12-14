@@ -1,0 +1,7 @@
+Name       : Muhammad Umar Khan
+Enrollment : 01-134222-170
+GitHub     : https://github.com/Umar-khan6/COAL-CPU-Scheduler
+LinkedIn   : (paste the link to your LinkedIn post here)
+
+Submission zip name: GroupNumber_01-134222-170_COALProject.zip
+(replace GroupNumber with your group number)
