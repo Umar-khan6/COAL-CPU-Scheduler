@@ -23,40 +23,36 @@ ENDM
 .data
 running     DWORD 1
 msgNone     BYTE "  Add or generate some processes first.",0Dh,0Ah,0
-pChoice     BYTE 0Dh,0Ah,"Enter your choice: ",0
 pQuantum    BYTE "  Time quantum (1-10): ",0
 pSortBy     BYTE "  Sort by 1=Arrival 2=Burst 3=Priority: ",0
 
-menuText    BYTE 0Dh,0Ah
-            BYTE "=========== CPU SCHEDULING SIMULATOR ===========",0Dh,0Ah
-            BYTE "  1. Add a process",0Dh,0Ah
-            BYTE "  2. Generate random processes (LCG)",0Dh,0Ah
-            BYTE "  3. Show process table",0Dh,0Ah
-            BYTE "  4. Sort process table",0Dh,0Ah
-            BYTE "  5. Run FCFS",0Dh,0Ah
-            BYTE "  6. Run SJF (non-preemptive)",0Dh,0Ah
-            BYTE "  7. Run Priority (non-preemptive)",0Dh,0Ah
-            BYTE "  8. Run Round Robin",0Dh,0Ah
-            BYTE "  9. Compare all algorithms",0Dh,0Ah
-            BYTE " 10. Save last result to file",0Dh,0Ah
-            BYTE " 11. Clear all processes",0Dh,0Ah
-            BYTE "  0. Exit",0Dh,0Ah
-            BYTE "================================================",0
-
 ; jump table: one handler per menu choice, called with a scaled index
-handlers    DWORD OFFSET DoExit, OFFSET DoAdd, OFFSET DoRandom, OFFSET DoShow
-            DWORD OFFSET DoSort, OFFSET DoFCFS, OFFSET DoSJF, OFFSET DoPriority
-            DWORD OFFSET DoRR, OFFSET DoCompare, OFFSET DoSave, OFFSET DoClear
+handlers    DWORD OFFSET DoAdd, OFFSET DoRandom, OFFSET DoShow, OFFSET DoSort
+            DWORD OFFSET DoFCFS, OFFSET DoSJF, OFFSET DoPriority, OFFSET DoRR
+            DWORD OFFSET DoCompare, OFFSET DoSave, OFFSET DoClear, OFFSET DoExit
+choice      DWORD 0
 
 .code
 main PROC
-    call Clrscr
+    call SetupConsole
 menuLoop:
-    PrintStr menuText
-    INVOKE ReadRange, ADDR pChoice, 0, 11
-    call DWORD PTR handlers[eax*4]
+    SetColor white
+    call Clrscr
+    call DrawHeader
+    call DrawMainScreen
+    call MenuSelect                     ; arrow-key menu, EAX = index 0..11
+    mov  choice, eax
+    SetColor white
+    call Clrscr
+    call DrawHeader
+    MoveTo 0, 4                           ; output of the action starts here
+    mov  eax, choice
+    call DWORD PTR handlers[eax*4]      ; jump table with scaled index
     cmp  running, 0
-    jne  menuLoop
+    je   quit
+    call PressKey
+    jmp  menuLoop
+quit:
     exit
 main ENDP
 
@@ -95,7 +91,6 @@ DoFCFS PROC
     INVOKE RunFCFS
     INVOKE ShowResults, 0
     INVOKE ShowGantt
-    call WaitMsg
     ret
 DoFCFS ENDP
 
@@ -104,7 +99,6 @@ DoSJF PROC
     INVOKE RunSJF
     INVOKE ShowResults, 1
     INVOKE ShowGantt
-    call WaitMsg
     ret
 DoSJF ENDP
 
@@ -113,7 +107,6 @@ DoPriority PROC
     INVOKE RunPriority
     INVOKE ShowResults, 2
     INVOKE ShowGantt
-    call WaitMsg
     ret
 DoPriority ENDP
 
@@ -124,14 +117,12 @@ DoRR PROC
     INVOKE RunRR, eax
     INVOKE ShowResults, 3
     INVOKE ShowGantt
-    call WaitMsg
     ret
 DoRR ENDP
 
 DoCompare PROC
     RequireProcs
     INVOKE CompareAll
-    call WaitMsg
     ret
 DoCompare ENDP
 
