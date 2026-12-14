@@ -21,7 +21,7 @@ STEP 3  Create the project
   2. Set the platform box (top toolbar) to  x86  (NOT x64).
   3. Right-click the project > Build Dependencies > Build Customizations... > tick "masm" > OK.
   4. Right-click the project > Add > Existing Item, add all of:
-       main.asm  input.asm  algos.asm  output.asm  data.asm
+       main.asm  input.asm  algos.asm  output.asm  ui.asm  data.asm
      Copy sched.inc into the same project folder (optional: add it too).
 
 STEP 4  Project properties (right-click project > Properties, Configuration = All, Platform = Win32)

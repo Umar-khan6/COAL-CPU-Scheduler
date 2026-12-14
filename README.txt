@@ -5,14 +5,15 @@ FILES
   main.asm    menu + jump-table dispatch
   input.asm   validated input, process creation, linear congruential RNG
   algos.asm   FCFS, SJF, Priority, Round Robin, bubble sort
-  output.asm  tables, Gantt chart, FPU averages, comparison, file report
+  output.asm  tables, proportional Gantt chart, FPU averages, comparison, file report
+  ui.asm      text-mode GUI: framed panels, arrow-key menu, live process panel
   data.asm    shared global data
   sched.inc   constants, PCB struct, macros, EXTERNDEFs, PROTOs
 
 BUILD (Visual Studio 2019/2022 with the Irvine32 MASM project template)
   1. Create a new Irvine32 / MASM project (or copy a working one).
   2. Right-click project > Build Dependencies > Build Customizations > tick masm.
-  3. Add all five .asm files to the project; keep sched.inc in the same folder.
+  3. Add all six .asm files to the project; keep sched.inc in the same folder.
   4. Make sure Project > Properties > Linker > System > SubSystem = Console.
   5. Set the Irvine32 include/lib paths exactly as in your lab template.
   6. Build > Run (Ctrl+F5).
