@@ -1,0 +1,44 @@
+CPU Scheduling Simulator - full report
+Round Robin quantum: 2
+
+=== FCFS ===
+P1  arrival 0  burst 7  priority 3  finish 7  waiting 0  turnaround 7
+P2  arrival 2  burst 4  priority 1  finish 11  waiting 5  turnaround 9
+P3  arrival 4  burst 1  priority 4  finish 12  waiting 7  turnaround 8
+P4  arrival 5  burst 4  priority 2  finish 16  waiting 7  turnaround 11
+
+Average waiting time    : 4.75
+Average turnaround time : 8.75
+=== SJF ===
+P1  arrival 0  burst 7  priority 3  finish 7  waiting 0  turnaround 7
+P2  arrival 2  burst 4  priority 1  finish 12  waiting 6  turnaround 10
+P3  arrival 4  burst 1  priority 4  finish 8  waiting 3  turnaround 4
+P4  arrival 5  burst 4  priority 2  finish 16  waiting 7  turnaround 11
+
+Average waiting time    : 4.00
+Average turnaround time : 8.00
+=== Priority ===
+P1  arrival 0  burst 7  priority 3  finish 7  waiting 0  turnaround 7
+P2  arrival 2  burst 4  priority 1  finish 11  waiting 5  turnaround 9
+P3  arrival 4  burst 1  priority 4  finish 16  waiting 11  turnaround 12
+P4  arrival 5  burst 4  priority 2  finish 15  waiting 6  turnaround 10
+
+Average waiting time    : 5.50
+Average turnaround time : 9.50
+=== Round Robin ===
+P1  arrival 0  burst 7  priority 3  finish 16  waiting 9  turnaround 16
+P2  arrival 2  burst 4  priority 1  finish 9  waiting 3  turnaround 7
+P3  arrival 4  burst 1  priority 4  finish 7  waiting 2  turnaround 3
+P4  arrival 5  burst 4  priority 2  finish 15  waiting 6  turnaround 10
+
+Average waiting time    : 5.00
+Average turnaround time : 9.00
+
+=== Comparison ===
+Algorithm        Avg waiting   Avg turnaround
+FCFS                4.75           8.75
+SJF                 4.00           8.00
+Priority            5.50           9.50
+Round Robin         5.00           9.00
+
+Best algorithm (lowest average waiting time): SJF
