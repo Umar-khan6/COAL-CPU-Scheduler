@@ -4,7 +4,7 @@ This was my semester project for CEL324 - Computer Organization and Assembly Lan
 
 What it does
 - Simulates FCFS, SJF, Priority and Round Robin scheduling
-- Full-screen text GUI: framed panels, arrow-key menu and a live process panel
+- Two front ends: a native Windows GUI (buttons, coloured Gantt chart, bar chart) and a text-mode console UI
 - Draws a coloured Gantt chart with block widths proportional to run time
 - Calculates waiting time, turnaround time, averages and CPU utilisation
 - Compares all four algorithms and names the best one

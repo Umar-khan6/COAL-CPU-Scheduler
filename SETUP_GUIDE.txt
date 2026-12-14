@@ -69,3 +69,8 @@ COMMAND-LINE BUILD (no Visual Studio project needed)
       build.bat
   It assembles the five .asm files, links sched.exe and prints "Build OK".
   Then run sched.exe from a Command Prompt / PowerShell window (not redirected).
+
+WINDOWS GUI VERSION
+  build_gui.bat builds the graphical version (sched_gui.exe): a normal Windows window with
+  buttons, edit boxes, a coloured Gantt chart and a bar chart. It needs the same Visual Studio
+  C++ tools; Irvine32 is only needed for the include files used by algos.asm / data.asm.

@@ -27,3 +27,8 @@ above "INCLUDE Irvine32.inc" in sched.inc.
 SUGGESTED TEST (textbook case)
   P1 arrival 0 burst 5 prio 2 | P2 arrival 1 burst 3 prio 1 | P3 arrival 2 burst 8 prio 4
   FCFS  avg wait = 3.33, avg turnaround = 8.67
+
+WINDOWS GUI VERSION (native window with buttons)
+  gui.asm  - Win32 window, controls and GDI drawing. Reuses algos.asm + data.asm.
+  Build:   build_gui.bat   ->  sched_gui.exe   (double-click it to run)
+  The console version is built with build.bat -> sched.exe.

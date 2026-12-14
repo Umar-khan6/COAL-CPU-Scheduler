@@ -7,3 +7,5 @@ Release/
 *.ilk
 *.lst
 schedule_report.txt
+schedule_report_gui.txt
+*.obj
