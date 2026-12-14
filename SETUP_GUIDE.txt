@@ -1,0 +1,65 @@
+SETUP GUIDE - run the CPU Scheduling Simulator on Windows
+=========================================================
+
+STEP 1  Install Visual Studio (MASM comes inside it)
+  Download Visual Studio Community (free):
+    https://visualstudio.microsoft.com/vs/community/
+  In the installer tick the workload "Desktop development with C++" and install.
+  (MASM / ml.exe is part of the C++ tools; it is not a separate download.)
+  Help page: https://learn.microsoft.com/en-us/cpp/build/vscpp-step-0-installation
+
+STEP 2  Get the Irvine32 library
+  Official site (may be down): http://www.asmirvine.com
+  Mirror used by many students:
+    https://github.com/meixinchoy/Irvine-library
+  Download the ZIP and extract it so the files sit directly in  C:\Irvine
+  (you must see C:\Irvine\Irvine32.inc and C:\Irvine\Irvine32.lib).
+  If your lab already gave you an Irvine folder or project template, use that.
+
+STEP 3  Create the project
+  1. Visual Studio > Create a new project > Empty Project (C++) > name it CoalScheduler.
+  2. Set the platform box (top toolbar) to  x86  (NOT x64).
+  3. Right-click the project > Build Dependencies > Build Customizations... > tick "masm" > OK.
+  4. Right-click the project > Add > Existing Item, add all of:
+       main.asm  input.asm  algos.asm  output.asm  data.asm
+     Copy sched.inc into the same project folder (optional: add it too).
+
+STEP 4  Project properties (right-click project > Properties, Configuration = All, Platform = Win32)
+  - Microsoft Macro Assembler > General > Include Paths           : C:\Irvine
+  - Microsoft Macro Assembler > Listing File >                    : (leave)
+  - Microsoft Macro Assembler > General > Use Safe Exception Handlers : No   (/safeseh off)
+  - Linker > General > Additional Library Directories             : C:\Irvine
+  - Linker > Input > Additional Dependencies : add   Irvine32.lib;kernel32.lib;user32.lib
+  - Linker > System > SubSystem                                   : Console (/SUBSYSTEM:CONSOLE)
+  - Linker > Advanced > Image Has Safe Exception Handlers        : No (/SAFESEH:NO)
+  - Linker > Advanced > Entry Point                               : main   (only if it complains)
+
+STEP 5  Build and run
+  Build > Build Solution (Ctrl+Shift+B), then Debug > Start Without Debugging (Ctrl+F5).
+
+COMMON PROBLEMS
+  * "cannot open Irvine32.inc"        -> Include Paths in step 4 is wrong.
+  * "unresolved external symbol"      -> Irvine32.lib not added, or platform is x64.
+  * "invalid .MODEL / .model missing" -> add these 3 lines above INCLUDE Irvine32.inc in sched.inc:
+                                           .386
+                                           .model flat,stdcall
+                                           .stack 4096
+  * "SAFESEH image" linker error      -> set both SAFESEH options to No.
+  * Colours look wrong / window closes -> run with Ctrl+F5 (not F5).
+
+HELPFUL WALKTHROUGHS
+  VS 2022 + Irvine + MASM (blog):  https://najmiter.blogspot.com/2023/04/masm-irvine-with-vs-2022.html
+  Class notes on Visual Studio:    https://csc.csudh.edu/mmccullough/221/usingVisualStudio.html
+
+GITHUB (required by the brief)
+  1. Install Git: https://git-scm.com/download/win
+  2. Create the repo on https://github.com (e.g. COAL-CPU-Scheduler), under your own account.
+  3. In the project folder:
+       git init
+       git remote add origin https://github.com/<your-username>/COAL-CPU-Scheduler.git
+       git add main.asm sched.inc data.asm
+       git commit -m "Add menu skeleton and shared data"
+       git push -u origin main
+  4. Commit regularly as you test and fix (one module per commit is fine) - bulk commits
+     at the last minute count against you.
+  5. Put the real repo URL in the top comment of main.asm and in the documentation.

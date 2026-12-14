@@ -1,0 +1,9 @@
+.vs/
+Debug/
+Release/
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.lst
+schedule_report.txt
