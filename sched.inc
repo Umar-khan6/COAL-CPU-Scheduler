@@ -8,7 +8,15 @@ INCLUDE Irvine32.inc
 ; ---------------------------------------------------------------- constants
 MAX_PROCS   = 8            ; maximum number of processes
 MAX_TIME    = 255          ; timeline length (arrival <= 20, burst <= 20)
-GANTT_ROW   = 14           ; Gantt segments printed per console row
+GANTT_COLS  = 74           ; max characters of Gantt chart per console row
+MENU_COUNT  = 12           ; items in the main menu
+
+; colour attributes: foreground + background*16
+ATTR_HEAD   = white + (blue * 16)
+ATTR_SUB    = lightCyan + (blue * 16)
+ATTR_SEL    = black + (lightCyan * 16)
+ATTR_STATUS = black + (lightGray * 16)
+ATTR_BOX    = lightCyan
 DEBUG       = 0            ; 1 = enable DbgMsg output (conditional assembly)
 
 ; ------------------------------------------------- process control block
@@ -50,6 +58,14 @@ SetColor MACRO c
     pop  eax
 ENDM
 
+MoveTo MACRO x, y                     ; move the cursor to column x, row y
+    push edx
+    mov  dl, x
+    mov  dh, y
+    call Gotoxy
+    pop  edx
+ENDM
+
 DbgMsg MACRO txt
 IF DEBUG
     PrintStr txt
@@ -68,6 +84,7 @@ EXTERNDEF lastAlgo:DWORD
 EXTERNDEF lastValid:DWORD
 EXTERNDEF cmpTable:DWORD      ; 4 x 2 table: [algo][avgWait*100, avgTurn*100]
 EXTERNDEF algoNames:BYTE      ; 4 rows x 16 bytes
+EXTERNDEF pidColor:BYTE       ; console colour per pid (output.asm)
 
 ; --------------------------------------------------------------- prototypes
 ; input.asm
@@ -91,6 +108,10 @@ ShowProcesses   PROTO
 ShowResults     PROTO, algoIdx:DWORD
 ShowGantt       PROTO
 GanttPass       PROTO, mode:DWORD, startT:DWORD
+DrawCell        PROTO, pid:DWORD, w:DWORD
+PrintLeft       PROTO, n:DWORD, w:DWORD
+PrintPad        PROTO
+PrintAlgoName   PROTO
 AverageX100     PROTO, fieldOff:DWORD
 PrintX100       PROTO, value:DWORD
 StoreCompare    PROTO, algoIdx:DWORD
@@ -100,3 +121,16 @@ SaveReport      PROTO
 BufStr          PROTO, src:PTR BYTE
 BufNum          PROTO, n:DWORD
 BufX100         PROTO, value:DWORD
+; ui.asm
+SetupConsole    PROTO
+ReadKeyVK       PROTO
+PressKey        PROTO
+HideCursor      PROTO
+ShowCursor      PROTO
+DrawBox         PROTO, px:DWORD, py:DWORD, pw:DWORD, ph:DWORD
+FillBar         PROTO, row:DWORD, attr:DWORD, txt:PTR BYTE
+DrawHeader      PROTO
+DrawInfo        PROTO
+DrawMenuItems   PROTO
+DrawMainScreen  PROTO
+MenuSelect      PROTO
