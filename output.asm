@@ -75,25 +75,28 @@ doPad:
     ret
 PrintPad ENDP
 
-; PrintLeft5 - EAX printed left-aligned in a 5-character column
-PrintLeft5 PROC USES eax ecx
-    push eax
-    mov  ecx, 4
+; PrintLeft - print n left-aligned in a column of width w (w >= 3)
+PrintLeft PROC USES eax ecx, n:DWORD, w:DWORD
+    mov  eax, n
+    mov  ecx, 1
     cmp  eax, 10
-    jb   pl
-    mov  ecx, 3
-    cmp  eax, 100
-    jb   pl
+    jb   pl1
     mov  ecx, 2
-pl:
-    pop  eax
+    cmp  eax, 100
+    jb   pl1
+    mov  ecx, 3
+pl1:
     call WriteDec
+    neg  ecx
+    add  ecx, w                         ; padding = width - digits
+    jle  pldone
 sp1:
     mov  al, ' '
     call WriteChar
     loop sp1
+pldone:
     ret
-PrintLeft5 ENDP
+PrintLeft ENDP
 
 ; PrintAlgoName - EAX = algorithm index (row of the 16-byte string table)
 PrintAlgoName PROC USES eax edx
@@ -260,61 +263,88 @@ rrow:
 ShowResults ENDP
 
 ; ---------------------------------------------------------------------------
-; Gantt chart - drawn in rows of GANTT_ROW segments, bars then time labels
+; Gantt chart - drawn in rows up to GANTT_COLS wide, bars then time labels
 ; ---------------------------------------------------------------------------
 
-; DrawCell - EAX = pid (0 = idle); prints "|" and a coloured 4-char cell
-DrawCell PROC USES eax ebx
-    mov  ebx, eax
+; DrawCell - one Gantt block: '|' then w coloured characters.
+; Block width is proportional to the run length (2 characters per time unit).
+DrawCell PROC USES eax ebx ecx edx, pid:DWORD, w:DWORD
     mov  al, '|'
     call WriteChar
+    mov  ebx, pid
     test ebx, ebx
     jz   isIdle
     movzx eax, pidColor[ebx]            ; background colour for this pid
-    shl  eax, 4                         ; into the background nibble
-    call SetTextColor                   ; black text on coloured background
+    shl  eax, 4
+    call SetTextColor                   ; black text on a coloured background
     mov  al, ' '
     call WriteChar
     mov  al, 'P'
     call WriteChar
     mov  eax, ebx
     call WriteDec
-    mov  al, ' '
-    call WriteChar
-    jmp  resetCol
+    mov  ecx, w
+    sub  ecx, 3                         ; ' ', 'P' and one digit already written
+    mov  dl, ' '
+    jmp  fillIt
 isIdle:
     SetColor gray
-    PrintStr idleCell
-resetCol:
+    mov  ecx, w
+    mov  dl, '-'
+fillIt:
+    mov  al, dl
+    call WriteChar
+    loop fillIt
     SetColor white
     ret
 DrawCell ENDP
 
-; GanttPass - mode 0 = bars, mode 1 = time labels. Starts at time startT,
-; stops after GANTT_ROW segments, returns EAX = time where the next row starts.
-GanttPass PROC USES ebx ecx edx esi, mode:DWORD, startT:DWORD
+; GanttPass - mode 0 = bars, mode 1 = time labels. Starts at time startT and
+; stops when the next block would not fit in GANTT_COLS characters; returns
+; EAX = time where the next row starts.
+GanttPass PROC USES ebx ecx edx esi edi, mode:DWORD, startT:DWORD
+    LOCAL used:DWORD, w:DWORD
+    mov  used, 0
     mov  esi, startT
-    mov  ebx, -1                        ; previous pid (none yet)
-    xor  ecx, ecx                       ; segments drawn in this row
 gl:
     cmp  esi, totalTime
     jae  gend
-    mov  eax, timeline[esi*4]
-    cmp  eax, ebx
-    je   same                           ; still inside the same segment
-    cmp  ecx, GANTT_ROW
-    jae  gend                           ; row is full
-    mov  ebx, eax
-    inc  ecx
+    mov  ebx, timeline[esi*4]           ; pid of this segment
+    mov  edi, esi
+dl1:
+    inc  edi                            ; find where the segment ends
+    cmp  edi, totalTime
+    jae  dend
+    cmp  timeline[edi*4], ebx
+    je   dl1
+dend:
+    mov  eax, edi
+    sub  eax, esi                       ; duration
+    shl  eax, 1                         ; 2 characters per time unit
+    cmp  eax, 4
+    jae  wok
+    mov  eax, 4                         ; minimum block width
+wok:
+    mov  w, eax
+    mov  ecx, used
+    add  ecx, eax
+    inc  ecx                            ; +1 for the '|' separator
+    cmp  ecx, GANTT_COLS
+    jbe  fits
+    cmp  used, 0
+    jne  gend                           ; row is full (first block always fits)
+fits:
+    mov  used, ecx
     cmp  mode, 0
     jne  lbl
-    call DrawCell
-    jmp  same
+    INVOKE DrawCell, ebx, w
+    jmp  nextSeg
 lbl:
-    mov  eax, esi
-    call PrintLeft5
-same:
-    inc  esi
+    mov  eax, w
+    inc  eax
+    INVOKE PrintLeft, esi, eax
+nextSeg:
+    mov  esi, edi
     jmp  gl
 gend:
     cmp  mode, 0
