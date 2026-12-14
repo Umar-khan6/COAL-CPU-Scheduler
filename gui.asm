@@ -196,7 +196,7 @@ tPrio       BYTE "Priority",0
 tRr         BYTE "Round Robin",0
 tQuant      BYTE "Quantum (1-10)",0
 tCmp        BYTE "Compare all",0
-tSave       BYTE "Save report",0
+tSave       BYTE "Save full report",0
 tDef0       BYTE "0",0
 tDef5       BYTE "5",0
 tDef1       BYTE "1",0
@@ -206,7 +206,7 @@ szBad       BYTE "Please enter a whole number inside the range shown in the labe
 szFull      BYTE "The process table is full (maximum 8 processes).",0
 szNone      BYTE "Add or generate some processes first.",0
 szFirst     BYTE "Run one algorithm first, then save its report.",0
-szSaved     BYTE "Report saved to schedule_report_gui.txt (in the program folder).",0
+szSaved     BYTE "Full report (all 4 algorithms + comparison) saved to schedule_report_gui.txt in the program folder.",0
 szSaveFail  BYTE "Could not create the report file.",0
 
 tProcTitle  BYTE "Processes",0
@@ -224,7 +224,11 @@ fmtP        BYTE "P%d",0
 fmtNum      BYTE "%d",0
 fmtVal      BYTE "%d.%02d",0
 fmtBest     BYTE "Best algorithm (lowest average waiting time): %s",0
-fmtRepHead  BYTE "CPU Scheduling Simulator report",0Dh,0Ah,"Algorithm: %s",0Dh,0Ah,0Dh,0Ah,0
+fmtRepHead  BYTE "CPU Scheduling Simulator - full report",0Dh,0Ah,"Round Robin quantum: %d",0Dh,0Ah,0Dh,0Ah,0
+fmtRepAlgo  BYTE "=== %s ===",0Dh,0Ah,0
+fmtRepCmpH  BYTE 0Dh,0Ah,"=== Comparison ===",0Dh,0Ah,"Algorithm        Avg waiting   Avg turnaround",0Dh,0Ah,0
+fmtRepCmpR  BYTE "%-14s  %5d.%02d       %5d.%02d",0Dh,0Ah,0
+fmtRepBest  BYTE 0Dh,0Ah,"Best algorithm (lowest average waiting time): %s",0Dh,0Ah,0
 fmtRepRow   BYTE "P%d  arrival %d  burst %d  priority %d  finish %d  waiting %d  turnaround %d",0Dh,0Ah,0
 fmtRepAvg   BYTE 0Dh,0Ah,"Average waiting time    : %d.%02d",0Dh,0Ah,"Average turnaround time : %d.%02d",0Dh,0Ah,0
 
@@ -247,7 +251,7 @@ cmpT        DWORD 4 DUP(0)              ; average turnaround * 100 per algorithm
 rcPanel     RECTX <PANEL_X - 8, 0, 1000, 700>
 buf         BYTE 256 DUP(0)
 tmpBuf      BYTE 256 DUP(0)
-rptBuf      BYTE 2048 DUP(0)
+rptBuf      BYTE 8192 DUP(0)
 
 .code
 
@@ -533,43 +537,118 @@ StoreCmp PROC USES eax                  ; EBX = algorithm index
     ret
 StoreCmp ENDP
 
-DoSave PROC USES ebx esi
-    LOCAL hFile:DWORD, written:DWORD, w:DWORD, t:DWORD
-    cmp  showMode, 1
-    je   ready
-    INVOKE MessageBoxA, hMain, ADDR szFirst, ADDR szTitle, 40h
+; RunByIdx - run algorithm 0 FCFS, 1 SJF, 2 Priority, 3 Round Robin
+RunByIdx PROC idx:DWORD
+    mov  eax, idx
+    cmp  eax, 0
+    jne  rb1
+    INVOKE RunFCFS
     ret
-ready:
-    mov  eax, curAlgo
+rb1:
+    cmp  eax, 1
+    jne  rb2
+    INVOKE RunSJF
+    ret
+rb2:
+    cmp  eax, 2
+    jne  rb3
+    INVOKE RunPriority
+    ret
+rb3:
+    INVOKE RunRR, quantum
+    ret
+RunByIdx ENDP
+
+; DoSave - runs ALL four algorithms and writes one report: a section per
+; algorithm, then the comparison table and the best algorithm.
+DoSave PROC USES ebx esi edi
+    LOCAL hFile:DWORD, written:DWORD, w1:DWORD, w2:DWORD, t1:DWORD, t2:DWORD, best:DWORD, bestVal:DWORD
+    cmp  procCount, 0
+    jne  have
+    INVOKE MessageBoxA, hMain, ADDR szNone, ADDR szTitle, 40h
+    ret
+have:
+    INVOKE GetField, IDC_QTM, 1, 10
+    cmp  eax, -1
+    je   quit
+    mov  quantum, eax
+    INVOKE wsprintfA, ADDR rptBuf, ADDR fmtRepHead, quantum
+    xor  edi, edi                       ; EDI = algorithm index
+algoLoop:
+    INVOKE RunByIdx, edi
+    mov  ebx, edi
+    call StoreCmp                       ; keep its averages for the comparison table
+    mov  eax, edi
     shl  eax, 4
     add  eax, OFFSET algoNames
-    INVOKE wsprintfA, ADDR rptBuf, ADDR fmtRepHead, eax
+    INVOKE wsprintfA, ADDR tmpBuf, ADDR fmtRepAlgo, eax
+    INVOKE lstrcatA, ADDR rptBuf, ADDR tmpBuf
     mov  esi, OFFSET procs
     xor  ebx, ebx
 srow:
     cmp  ebx, procCount
-    jae  sdone
+    jae  rowsDone
     INVOKE wsprintfA, ADDR tmpBuf, ADDR fmtRepRow, DWORD PTR [esi + OFF_PID], DWORD PTR [esi + OFF_ARR], DWORD PTR [esi + OFF_BST], DWORD PTR [esi + OFF_PRI], DWORD PTR [esi + OFF_FIN], DWORD PTR [esi + OFF_WAIT], DWORD PTR [esi + OFF_TURN]
     INVOKE lstrcatA, ADDR rptBuf, ADDR tmpBuf
     add  esi, PROC_SIZE
     inc  ebx
     jmp  srow
-sdone:
-    INVOKE AvgX100, OFF_WAIT
+rowsDone:
+    mov  eax, cmpW[edi*4]
     xor  edx, edx
     mov  ecx, 100
     div  ecx
-    mov  w, eax
-    push edx
-    INVOKE AvgX100, OFF_TURN
+    mov  w1, eax
+    mov  w2, edx
+    mov  eax, cmpT[edi*4]
     xor  edx, edx
     mov  ecx, 100
     div  ecx
-    mov  t, eax
-    mov  ebx, edx                       ; turnaround fraction
-    pop  esi                            ; waiting fraction
-    INVOKE wsprintfA, ADDR tmpBuf, ADDR fmtRepAvg, w, esi, t, ebx
+    mov  t1, eax
+    mov  t2, edx
+    INVOKE wsprintfA, ADDR tmpBuf, ADDR fmtRepAvg, w1, w2, t1, t2
     INVOKE lstrcatA, ADDR rptBuf, ADDR tmpBuf
+    inc  edi
+    cmp  edi, 4
+    jb   algoLoop
+
+    INVOKE lstrcatA, ADDR rptBuf, ADDR fmtRepCmpH
+    mov  bestVal, 0FFFFFFFFh
+    mov  best, 0
+    xor  ebx, ebx
+crow:
+    mov  eax, cmpW[ebx*4]
+    xor  edx, edx
+    mov  ecx, 100
+    div  ecx
+    mov  w1, eax
+    mov  w2, edx
+    mov  eax, cmpT[ebx*4]
+    xor  edx, edx
+    mov  ecx, 100
+    div  ecx
+    mov  t1, eax
+    mov  t2, edx
+    mov  eax, ebx
+    shl  eax, 4
+    add  eax, OFFSET algoNames
+    INVOKE wsprintfA, ADDR tmpBuf, ADDR fmtRepCmpR, eax, w1, w2, t1, t2
+    INVOKE lstrcatA, ADDR rptBuf, ADDR tmpBuf
+    mov  eax, cmpW[ebx*4]
+    cmp  eax, bestVal
+    jae  notBest
+    mov  bestVal, eax
+    mov  best, ebx
+notBest:
+    inc  ebx
+    cmp  ebx, 4
+    jb   crow
+    mov  eax, best
+    shl  eax, 4
+    add  eax, OFFSET algoNames
+    INVOKE wsprintfA, ADDR tmpBuf, ADDR fmtRepBest, eax
+    INVOKE lstrcatA, ADDR rptBuf, ADDR tmpBuf
+
     INVOKE CreateFileA, ADDR szReportFile, 40000000h, 0, 0, 2, 80h, 0
     cmp  eax, -1
     je   failed
@@ -578,10 +657,20 @@ sdone:
     mov  ebx, eax                       ; ADDR of a LOCAL uses EAX, so keep the length in EBX
     INVOKE WriteFile, hFile, ADDR rptBuf, ebx, ADDR written, 0
     INVOKE CloseHandle, hFile
+
+    cmp  showMode, 1                    ; put the screen back the way it was
+    jne  showCmp
+    INVOKE RunByIdx, curAlgo
+    jmp  shown
+showCmp:
+    mov  showMode, 2                    ; otherwise show the comparison bars
+shown:
+    call Refresh
     INVOKE MessageBoxA, hMain, ADDR szSaved, ADDR szTitle, 40h
     ret
 failed:
     INVOKE MessageBoxA, hMain, ADDR szSaveFail, ADDR szTitle, 30h
+quit:
     ret
 DoSave ENDP
 
