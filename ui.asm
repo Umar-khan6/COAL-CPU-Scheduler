@@ -19,7 +19,7 @@ menuSel     DWORD 0                     ; highlighted menu row
 
 conTitle    BYTE "CPU Scheduling Simulator - COAL Project",0
 tHead       BYTE "   CPU SCHEDULING SIMULATOR",0
-tSub        BYTE "   x86 Assembly (MASM / Irvine32)   |   Muhammad Umar Khan   01-134222-170",0
+tSub        BYTE "   x86 Assembly (MASM / Irvine32)   |   Umar Khan & Rao Mohtshim",0
 tHelp       BYTE " Up/Down: move   Enter: select   1-9, S, C, 0: shortcuts   Esc: exit",0
 tMenu       BYTE " MENU ",0
 tProcs      BYTE " PROCESSES ",0

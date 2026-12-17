@@ -1,6 +1,6 @@
 ; ===========================================================================
 ; sched.inc - shared include file for the CPU Scheduling Simulator
-; Author : Muhammad Umar Khan (01-134222-170)
+; Authors : Muhammad Umar Khan (01-134222-170), Rao Mohtshim (01-135212-081)
 ; Holds: constants, the PCB structure, macros, shared data and all PROTOs.
 ; ===========================================================================
 INCLUDE Irvine32.inc

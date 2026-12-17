@@ -1,7 +1,7 @@
 ; ===========================================================================
 ; gui.asm - native Windows GUI front end for the CPU Scheduling Simulator
 ; Course   : CEL324 COAL Lab, Bahria University Islamabad - Fall 2026
-; Author   : Muhammad Umar Khan   Enrollment: 01-134222-170
+; Authors  : Muhammad Umar Khan (01-134222-170), Rao Mohtshim (01-135212-081)
 ; GitHub   : https://github.com/Umar-khan6/COAL-CPU-Scheduler
 ;
 ; A real window (RegisterClassEx / CreateWindowEx / message loop / WndProc)
@@ -203,7 +203,7 @@ szMonoFont  BYTE "Consolas",0
 szReportFile BYTE "schedule_report_gui.txt",0
 
 tAppName    BYTE "CPU SCHEDULER",0
-tAuthor     BYTE "M. Umar Khan | 01-134222-170",0
+tAuthor     BYTE "Umar Khan && Rao Mohtshim",0
 tAddSec     BYTE "Add a process",0
 tArr        BYTE "Arrival (0-20)",0
 tBst        BYTE "Burst (1-20)",0

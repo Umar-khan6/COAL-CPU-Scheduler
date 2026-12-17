@@ -2,7 +2,7 @@
 ; CPU Scheduling Simulator - COAL Lab Semester Project, Fall 2026
 ; Course   : CEL324 Computer Organization and Assembly Language Lab
 ; University: Bahria University, Islamabad (BSCS)
-; Author   : Muhammad Umar Khan   Enrollment: 01-134222-170
+; Authors  : Muhammad Umar Khan (01-134222-170), Rao Mohtshim (01-135212-081)
 ; GitHub   : https://github.com/Umar-khan6/COAL-CPU-Scheduler
 ;
 ; Simulates FCFS, SJF, Priority and Round Robin scheduling, draws a coloured

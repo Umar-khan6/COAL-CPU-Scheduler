@@ -1,5 +1,5 @@
 CPU Scheduling Simulator  (32-bit x86 MASM, Irvine32)
-Muhammad Umar Khan - 01-134222-170 - CEL324 COAL Lab, Fall 2026
+Group: Muhammad Umar Khan (01-134222-170) and Rao Mohtshim (01-135212-081) - CEL324 COAL Lab, Fall 2026
 
 FILES
   main.asm    menu + jump-table dispatch

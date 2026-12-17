@@ -1,6 +1,8 @@
-I built a CPU Scheduling Simulator entirely in x86 assembly language.
+We built a CPU Scheduling Simulator entirely in x86 assembly language.
 
-This was my semester project for CEL324 - Computer Organization and Assembly Language Lab at Bahria University, Islamabad (Fall 2026).
+This was our semester project for CEL324 - Computer Organization and Assembly Language Lab at Bahria University, Islamabad (Fall 2026).
+
+Team: Muhammad Umar Khan and Rao Mohtshim.
 
 What it does
 - Simulates FCFS, SJF, Priority and Round Robin scheduling

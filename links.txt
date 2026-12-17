@@ -1,7 +1,8 @@
-Name       : Muhammad Umar Khan
-Enrollment : 01-134222-170
+Group members
+  1. Muhammad Umar Khan - 01-134222-170
+  2. Rao Mohtshim       - 01-135212-081
 GitHub     : https://github.com/Umar-khan6/COAL-CPU-Scheduler
 LinkedIn   : (paste the link to your LinkedIn post here)
 
-Submission zip name: GroupNumber_01-134222-170_COALProject.zip
+Submission zip name: GroupNumber_01-134222-170_01-135212-081_COALProject.zip
 (replace GroupNumber with your group number)
