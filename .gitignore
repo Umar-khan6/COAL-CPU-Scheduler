@@ -9,3 +9,6 @@ Release/
 schedule_report.txt
 schedule_report_gui.txt
 *.obj
+bin/
+obj/
+.vs/
